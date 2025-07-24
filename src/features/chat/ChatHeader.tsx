@@ -14,7 +14,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   loading,
   settingsDialog,
 }) => (
-  <header className="flex items-center justify-between rounded-t-2xl bg-[#06C755] px-4 py-3 text-center text-lg font-bold text-white">
+  <header className="flex items-center justify-between rounded-none bg-[#06C755] px-4 py-3 text-center text-lg font-bold text-white sm:rounded-t-2xl">
     <span className="font-bold">{title}</span>
     <div className="flex gap-2">
       {settingsDialog}

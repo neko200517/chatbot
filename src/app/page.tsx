@@ -1,13 +1,13 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import ChatList from "@/components/ChatList";
-import ChatInput from "@/components/ChatInput";
+import { ChatList, ChatInput, ChatHeader } from "@/features/chat";
 import { useChatStore } from "@/store/useChatStore";
 import { useOpenAIChat } from "@/hooks/useOpenAIChat";
 import { useHydrated } from "@/hooks/useHydrated";
-import SettingsDialog from "@/components/SettingsDialog";
+import { SettingsDialog } from "@/features/settings";
 import LoadingScreen from "@/components/LoadingScreen";
-import ChatHeader from "@/components/ChatHeader";
+import { Toaster } from "@/components/ui/sonner";
+import { toast } from "sonner";
 
 export default function ChatPage() {
   const {
@@ -37,6 +37,9 @@ export default function ChatPage() {
       const aiMsg = await sendMessage(msg);
       addMessage({ message: aiMsg, isUser: false, timestamp: Date.now() });
     } catch {
+      toast.error("エラーが発生しました。AIの返答が取得できませんでした。", {
+        duration: 4000,
+      });
       addMessage({
         message: "エラーが発生しました。",
         isUser: false,
@@ -57,9 +60,10 @@ export default function ChatPage() {
   );
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#4CC764]">
+    <>
+      <Toaster position="top-center" richColors />
       {/* PC: スマホ実機風の枠、スマホ: チャットウィンドウのみ全画面 */}
-      <div className="relative flex items-center justify-center p-4 sm:p-4">
+      <div className="flex h-screen items-center justify-center bg-[#4CC764] p-4 sm:p-4">
         {/* PC表示: スマホ枠＋ウィンドウ */}
         <div className="hidden sm:relative sm:flex sm:h-[760px] sm:w-[370px] sm:flex-col sm:items-center sm:rounded-[2.5rem] sm:border-4 sm:border-[#d1d5db] sm:bg-[#e5e5e5] sm:shadow-2xl">
           {/* スピーカー */}
@@ -106,6 +110,6 @@ export default function ChatPage() {
           )}
         </div>
       </div>
-    </main>
+    </>
   );
 }
