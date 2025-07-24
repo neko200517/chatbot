@@ -35,13 +35,14 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
       aria-live="polite"
     >
       {!isUser && <AIAvatar />}
-      <div className="flex max-w-xs flex-col items-end md:max-w-md">
+      <div className="flex max-w-[80%] flex-col items-end sm:max-w-[260px]">
         <div
           className={`rounded-lg px-4 py-2 text-sm break-words shadow md:text-base ${
             isUser
               ? "rounded-br-none bg-[#06C755] text-white"
               : "rounded-bl-none bg-gray-200 text-gray-900"
           }`}
+          style={{ wordBreak: "break-word", overflowWrap: "break-word" }}
         >
           {message}
         </div>

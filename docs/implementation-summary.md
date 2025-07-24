@@ -5,6 +5,9 @@
 - LINEライクなデザインのチャットボットアプリ。
 - Next.js（App Router）、TypeScript、Zustand、Tailwind CSS、lucide-reactアイコンを使用。
 - レスポンシブ対応：PCではスマホ実機風の枠、スマホでは全画面チャットUI。
+- OpenAI APIはNext.jsのAPIルート（/api/openai）経由でサーバーサイドから呼び出し、APIキーはクライアントに公開されない。
+- importエイリアス（@/）で管理しやすい構成。
+- 型定義・hooks・ロジック・UIを分離。
 
 ## 主なUI・デザイン
 
@@ -23,6 +26,10 @@
 - Zustand + persistでチャット履歴をローカルストレージ保存
 - Tailwind CSSでデザイン
 - lucide-reactでアイコン
+- API連携は/api/openai（サーバーサイドプロキシ）経由
+- importエイリアス（@/）
+- 型定義分離（src/types/）
+- hooks分離（src/hooks/）
 
 ## 主なカスタマイズ・工夫点
 
@@ -32,6 +39,9 @@
 - スクロールバー非表示のためのCSS追加
 - 送信ボタンをアイコン化
 - 吹き出し・ボタン・ヘッダーなどLINE公式カラーに準拠
+- APIキーはサーバーのみで管理し、クライアントからは見えない
+- importエイリアス（@/）で保守性向上
+- 型・ロジック・UIの責務分離
 
 ---
 

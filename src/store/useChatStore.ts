@@ -1,19 +1,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { ChatState } from "@/types/message";
 
-export type Message = {
-  message: string;
-  isUser: boolean;
-  timestamp: number;
-};
-
-interface ChatState {
-  messages: Message[];
-  addMessage: (msg: Message) => void;
-  clearMessages: () => void;
+export interface UserSettings {
+  aiName: string;
+  userName: string;
+  setAiName: (name: string) => void;
+  setUserName: (name: string) => void;
 }
 
-export const useChatStore = create<ChatState>()(
+export const useChatStore = create<ChatState & UserSettings>()(
   persist(
     (set) => ({
       messages: [
@@ -39,6 +35,10 @@ export const useChatStore = create<ChatState>()(
             },
           ],
         }),
+      aiName: "あい",
+      userName: "ゆう君",
+      setAiName: (name) => set({ aiName: name }),
+      setUserName: (name) => set({ userName: name }),
     }),
     {
       name: "chat-messages",

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Send } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 type ChatInputProps = {
   onSend: (message: string) => void;
@@ -30,7 +31,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
   return (
     <div className="flex w-full flex-col gap-1">
       <div className="flex gap-2">
-        <input
+        <Input
           type="text"
           className="flex-1 rounded border px-3 py-2 focus:border-blue-400 focus:ring focus:outline-none"
           placeholder="メッセージを入力..."

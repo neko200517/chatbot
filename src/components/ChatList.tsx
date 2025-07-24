@@ -1,11 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import ChatMessage from "./ChatMessage";
-
-type Message = {
-  message: string;
-  isUser: boolean;
-  timestamp: number;
-};
+import ChatMessage from "@/components/ChatMessage";
+import type { Message } from "@/types/message";
 
 type ChatListProps = {
   messages: Message[];

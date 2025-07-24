@@ -1,14 +1,19 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import ChatList from "../components/ChatList";
-import ChatInput from "../components/ChatInput";
-import { useChatStore } from "../store/useChatStore";
-
-// ダミーAI応答関数
-const getAIResponse = async (userMessage: string): Promise<string> => {
-  // 実際はAPI呼び出し等
-  return `AI: 「${userMessage}」に対する応答です。`;
-};
+import ChatList from "@/components/ChatList";
+import ChatInput from "@/components/ChatInput";
+import { useChatStore } from "@/store/useChatStore";
+import { useOpenAIChat } from "@/hooks/useOpenAIChat";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type PersistHelpers = {
   persist?: {
@@ -22,26 +27,36 @@ export default function ChatPage() {
   const messages = useChatStore((state) => state.messages);
   const addMessage = useChatStore((state) => state.addMessage);
   const clearMessages = useChatStore((state) => state.clearMessages);
-  const [loading, setLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const { sendMessage, loading } = useOpenAIChat();
+  const aiName = useChatStore((state) => state.aiName);
+  const userName = useChatStore((state) => state.userName);
+  const setAiName = useChatStore((state) => state.setAiName);
+  const setUserName = useChatStore((state) => state.setUserName);
+  const [aiNameInput, setAiNameInput] = useState(aiName);
+  const [userNameInput, setUserNameInput] = useState(userName);
+
+  useEffect(() => {
+    setAiNameInput(aiName);
+  }, [aiName]);
+  useEffect(() => {
+    setUserNameInput(userName);
+  }, [userName]);
 
   // Zustand persistのhydration検知
   useEffect(() => {
-    const persist = (useChatStore as unknown as PersistHelpers).persist;
-    const unsub = persist?.onHydrate?.(() => setHydrated(false));
-    const unsub2 = persist?.onFinishHydration?.(() => setHydrated(true));
+    const persist = (useChatStore as PersistHelpers).persist;
     if (persist?.hasHydrated?.()) setHydrated(true);
+    const unsub = persist?.onFinishHydration?.(() => setHydrated(true));
     return () => {
       if (unsub) unsub();
-      if (unsub2) unsub2();
     };
   }, []);
 
   const handleSend = async (msg: string) => {
     addMessage({ message: msg, isUser: true, timestamp: Date.now() });
-    setLoading(true);
     try {
-      const aiMsg = await getAIResponse(msg);
+      const aiMsg = await sendMessage(msg);
       addMessage({ message: aiMsg, isUser: false, timestamp: Date.now() });
     } catch {
       addMessage({
@@ -49,8 +64,6 @@ export default function ChatPage() {
         isUser: false,
         timestamp: Date.now(),
       });
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -66,14 +79,79 @@ export default function ChatPage() {
           <div className="absolute top-8 right-4 bottom-8 left-4 flex flex-col overflow-hidden rounded-2xl bg-white">
             <header className="flex items-center justify-between rounded-t-2xl bg-[#06C755] px-4 py-3 text-center text-lg font-bold text-white">
               <span className="font-bold">チャットボット</span>
-              <button
-                className="ml-2 rounded border border-white bg-[#06C755] px-2 py-1 text-xs text-white transition-colors duration-150 hover:border-[#06C755] hover:bg-white hover:text-[#06C755] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:outline-none"
-                onClick={clearMessages}
-                disabled={loading}
-                aria-label="履歴クリア"
-              >
-                履歴クリア
-              </button>
+              <div className="flex gap-2">
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button
+                      className="rounded border border-white bg-[#06C755] px-2 py-1 text-xs text-white transition-colors duration-150 hover:border-[#06C755] hover:bg-white hover:text-[#06C755] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:outline-none"
+                      aria-label="設定"
+                    >
+                      設定
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogTitle>ユーザー設定</DialogTitle>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        setAiName(aiNameInput);
+                        setUserName(userNameInput);
+                        // DialogCloseで閉じる
+                      }}
+                    >
+                      <div className="mb-3">
+                        <label className="mb-1 block text-sm font-medium">
+                          AIの名前
+                        </label>
+                        <Input
+                          className="mb-1 w-full rounded border px-3 py-2"
+                          value={aiNameInput}
+                          onChange={(e) => setAiNameInput(e.target.value)}
+                          placeholder="AIの名前"
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <label className="mb-1 block text-sm font-medium">
+                          ユーザーの名前
+                        </label>
+                        <Input
+                          className="mb-1 w-full rounded border px-3 py-2"
+                          value={userNameInput}
+                          onChange={(e) => setUserNameInput(e.target.value)}
+                          placeholder="ユーザーの名前"
+                        />
+                      </div>
+                      <DialogFooter>
+                        <DialogClose asChild>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            className="rounded bg-gray-200 px-4 py-2"
+                          >
+                            キャンセル
+                          </Button>
+                        </DialogClose>
+                        <DialogClose asChild>
+                          <Button
+                            type="submit"
+                            className="rounded bg-[#06C755] px-4 py-2 text-white"
+                          >
+                            保存
+                          </Button>
+                        </DialogClose>
+                      </DialogFooter>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+                <Button
+                  className="ml-2 rounded border border-white bg-[#06C755] px-2 py-1 text-xs text-white transition-colors duration-150 hover:border-[#06C755] hover:bg-white hover:text-[#06C755] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:outline-none"
+                  onClick={clearMessages}
+                  disabled={loading}
+                  aria-label="履歴クリア"
+                >
+                  履歴クリア
+                </Button>
+              </div>
             </header>
             {hydrated ? (
               <>
@@ -96,14 +174,79 @@ export default function ChatPage() {
         <div className="fixed inset-0 flex flex-col bg-white sm:hidden">
           <header className="flex items-center justify-between bg-[#06C755] px-4 py-3 text-center text-lg font-bold text-white">
             <span className="font-bold">チャットボット</span>
-            <button
-              className="ml-2 rounded border border-white bg-[#06C755] px-2 py-1 text-xs text-white transition-colors duration-150 hover:border-[#06C755] hover:bg-white hover:text-[#06C755] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:outline-none"
-              onClick={clearMessages}
-              disabled={loading}
-              aria-label="履歴クリア"
-            >
-              履歴クリア
-            </button>
+            <div className="flex gap-2">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button
+                    className="rounded border border-white bg-[#06C755] px-2 py-1 text-xs text-white transition-colors duration-150 hover:border-[#06C755] hover:bg-white hover:text-[#06C755] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:outline-none"
+                    aria-label="設定"
+                  >
+                    設定
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogTitle>ユーザー設定</DialogTitle>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setAiName(aiNameInput);
+                      setUserName(userNameInput);
+                      // DialogCloseで閉じる
+                    }}
+                  >
+                    <div className="mb-3">
+                      <label className="mb-1 block text-sm font-medium">
+                        AIの名前
+                      </label>
+                      <Input
+                        className="mb-1 w-full rounded border px-3 py-2"
+                        value={aiNameInput}
+                        onChange={(e) => setAiNameInput(e.target.value)}
+                        placeholder="AIの名前"
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="mb-1 block text-sm font-medium">
+                        ユーザーの名前
+                      </label>
+                      <Input
+                        className="mb-1 w-full rounded border px-3 py-2"
+                        value={userNameInput}
+                        onChange={(e) => setUserNameInput(e.target.value)}
+                        placeholder="ユーザーの名前"
+                      />
+                    </div>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="rounded bg-gray-200 px-4 py-2"
+                        >
+                          キャンセル
+                        </Button>
+                      </DialogClose>
+                      <DialogClose asChild>
+                        <Button
+                          type="submit"
+                          className="rounded bg-[#06C755] px-4 py-2 text-white"
+                        >
+                          保存
+                        </Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
+              <Button
+                className="ml-2 rounded border border-white bg-[#06C755] px-2 py-1 text-xs text-white transition-colors duration-150 hover:border-[#06C755] hover:bg-white hover:text-[#06C755] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:outline-none"
+                onClick={clearMessages}
+                disabled={loading}
+                aria-label="履歴クリア"
+              >
+                履歴クリア
+              </Button>
+            </div>
           </header>
           {hydrated ? (
             <>
