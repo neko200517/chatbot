@@ -19,7 +19,7 @@ export default function ChatPage() {
     setAiName,
     setUserName,
   } = useChatStore();
-  const hydrated = useHydrated();
+  const hydrated = useHydrated(useChatStore);
   const { sendMessage, loading } = useOpenAIChat();
   const [aiNameInput, setAiNameInput] = useState(aiName);
   const [userNameInput, setUserNameInput] = useState(userName);

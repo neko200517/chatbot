@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ChatState } from "@/types/message";
+import { DEFAULT_AI_NAME, DEFAULT_USER_NAME } from "@/constants/app";
 
 export interface UserSettings {
   aiName: string;
@@ -35,8 +36,8 @@ export const useChatStore = create<ChatState & UserSettings>()(
             },
           ],
         }),
-      aiName: "あい",
-      userName: "ゆう君",
+      aiName: DEFAULT_AI_NAME,
+      userName: DEFAULT_USER_NAME,
       setAiName: (name) => set({ aiName: name }),
       setUserName: (name) => set({ userName: name }),
     }),
