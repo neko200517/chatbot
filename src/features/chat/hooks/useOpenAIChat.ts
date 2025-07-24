@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { getAIResponse } from "@/lib/openai";
-import { useChatStore } from "@/store/useChatStore";
+import { getAIResponse } from "@/features/chat";
+import { useSettingsStore } from "@/features/settings";
 
 export const useOpenAIChat = () => {
   const [loading, setLoading] = useState(false);
-  const aiName = useChatStore((state) => state.aiName);
-  const userName = useChatStore((state) => state.userName);
+  const aiName = useSettingsStore((state) => state.aiName);
+  const userName = useSettingsStore((state) => state.userName);
 
   const sendMessage = async (userMessage: string): Promise<string> => {
     setLoading(true);

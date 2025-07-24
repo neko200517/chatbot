@@ -30,8 +30,8 @@
 - アイコン：lucide-react
 - API連携：/api/openai（Next.js APIルート）経由でOpenAI
 - importエイリアス：@/
-- 型定義分離：src/types/
-- hooks分離：src/hooks/
+- 型定義分離：src/types/ または features/xxx/types/
+- hooks分離：src/hooks/ または features/xxx/hooks/
 
 ---
 
@@ -47,14 +47,23 @@
 
 ---
 
-## 5. ⚙️ ディレクトリ構成（実装例）
+## 5. ⚙️ ディレクトリ構成（実装例・最新版）
 
 - src/app/ ... Next.js App Router構成
   - api/openai/route.ts ... サーバーサイドOpenAI APIプロキシ
-- src/components/ ... UIコンポーネント
-- src/store/ ... Zustandストア
-- src/types/ ... 型定義
-- src/hooks/ ... カスタムフック
+- src/features/
+  - chat/
+    - components/ ... チャットUI専用コンポーネント
+    - hooks/ ... チャット専用カスタムフック
+    - store/ ... チャット専用Zustandストア
+    - types/ ... チャット専用型定義
+    - index.ts ... 機能単位でexportを集約
+  - settings/
+    - components/ ... 設定画面UI
+    - hooks/ ... 設定用カスタムフック
+    - store/ ... 設定用Zustandストア
+    - index.ts
+- src/components/ui/ ... 汎用UIコンポーネント
 - src/lib/ ... クライアント用APIラッパー
 - docs/ ... 仕様・実装まとめ
 
@@ -74,7 +83,7 @@
 - スクロールバー非表示
 - APIキー秘匿
 - importエイリアス（@/）
-- 型・ロジック・UIの責務分離
+- 型・ロジック・UIの責務分離（features配下で機能ごとに整理）
 
 ---
 

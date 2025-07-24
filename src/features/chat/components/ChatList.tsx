@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import type { Message } from "@/types/message";
+import type { Message } from "@/features/chat/types/message";
 import ChatMessage from "./ChatMessage";
 
 type ChatListProps = {

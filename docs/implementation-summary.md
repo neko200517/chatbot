@@ -7,7 +7,7 @@
 - レスポンシブ対応：PCではスマホ実機風の枠、スマホでは全画面チャットUI。
 - OpenAI APIはNext.jsのAPIルート（/api/openai）経由でサーバーサイドから呼び出し、APIキーはクライアントに公開されない。
 - importエイリアス（@/）で管理しやすい構成。
-- 型定義・hooks・ロジック・UIを分離。
+- 型定義・hooks・ロジック・UIをfeatures配下で機能ごとに分離。
 
 ## 主なUI・デザイン
 
@@ -28,8 +28,24 @@
 - lucide-reactでアイコン
 - API連携は/api/openai（サーバーサイドプロキシ）経由
 - importエイリアス（@/）
-- 型定義分離（src/types/）
-- hooks分離（src/hooks/）
+- features配下で機能ごとにcomponents, hooks, store, typesを分離
+
+### ディレクトリ例
+
+- src/features/
+  - chat/
+    - components/
+    - hooks/
+    - store/
+    - types/
+    - index.ts
+  - settings/
+    - components/
+    - hooks/
+    - store/
+    - index.ts
+- src/components/ui/ ... 汎用UIコンポーネント
+- src/lib/ ... クライアント用APIラッパー
 
 ## 主なカスタマイズ・工夫点
 
@@ -41,7 +57,7 @@
 - 吹き出し・ボタン・ヘッダーなどLINE公式カラーに準拠
 - APIキーはサーバーのみで管理し、クライアントからは見えない
 - importエイリアス（@/）で保守性向上
-- 型・ロジック・UIの責務分離
+- 型・ロジック・UIの責務分離（features配下で機能ごとに整理）
 
 ---
 
