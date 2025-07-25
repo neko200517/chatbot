@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   ChatList,
   ChatInput,
@@ -22,6 +22,8 @@ const ChatWindow = ({ title }: ChatWindowProps) => {
   const { sendMessage, loading } = useOpenAIChat();
   const [aiNameInput, setAiNameInput] = useState(aiName);
   const [userNameInput, setUserNameInput] = useState(userName);
+  const prevMessagesLength = useRef(messages.length);
+  const shouldPlaySound = useRef(false);
 
   useEffect(() => {
     setAiNameInput(aiName);
@@ -30,8 +32,22 @@ const ChatWindow = ({ title }: ChatWindowProps) => {
     setUserNameInput(userName);
   }, [userName]);
 
+  // AI返信時に音を鳴らす
+  useEffect(() => {
+    if (messages.length > prevMessagesLength.current) {
+      const lastMsg = messages[messages.length - 1];
+      if (lastMsg && lastMsg.isUser === false && shouldPlaySound.current) {
+        const audio = new Audio("/sounds/notify.mp3");
+        audio.play();
+        shouldPlaySound.current = false;
+      }
+    }
+    prevMessagesLength.current = messages.length;
+  }, [messages]);
+
   const handleSend = async (msg: string) => {
     addMessage({ message: msg, isUser: true, timestamp: Date.now() });
+    shouldPlaySound.current = true;
     try {
       const aiMsg = await sendMessage(msg);
       addMessage({ message: aiMsg, isUser: false, timestamp: Date.now() });
