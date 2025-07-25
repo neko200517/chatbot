@@ -1,48 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# チャットボットアプリ（LINE風UI）
 
-## Getting Started
+このプロジェクトは、Next.js + TypeScript + Zustand + Tailwind CSS で構築されたLINE風チャットボットアプリです。
 
-First, run the development server:
+## 主な特徴
+
+- ユーザーの入力にAIが自動応答
+- LINEライクなデザイン（グリーン基調、吹き出しUI、スマホ枠）
+- レスポンシブ対応（PCはスマホ枠、スマホは全画面）
+- ローカルストレージに会話履歴を保存
+- タイムスタンプ表示
+- スクロールバー非表示
+- サウンド通知（AI返信時のみ効果音再生）
+- OpenAI APIはサーバーサイド経由で安全に利用
+- importエイリアス（@/）で保守性向上
+
+## サウンド通知について
+
+- `public/sounds/notify.mp3` の効果音ファイルを同梱
+- ユーザーが送信ボタンを押した直後、AIからの返信が来たタイミングでのみ効果音が鳴ります
+- 画面リロードや履歴クリア時には鳴りません
+
+## セットアップ手順
+
+1. リポジトリをクローン
+2. 依存パッケージをインストール
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+# または
+yarn install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. OpenAI APIキーを設定
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## OpenAI APIキーの設定
-
-OpenAIのAPIを利用するには、環境変数`OPENAI_API_KEY`（サーバー専用）にAPIキーを設定してください。
-
-例: .env.local ファイルをプロジェクトルートに作成し、以下のように記述します。
+プロジェクトルートに `.env.local` を作成し、以下のように記述してください。
 
 ```
 OPENAI_API_KEY=sk-xxxxxxx
 ```
 
-.env.localは.gitignoreに追加して、公開しないようにしてください。
+※ `.env.local` は `.gitignore` に含めてください。
+
+4. 開発サーバーを起動
+
+```bash
+npm run dev
+# または
+yarn dev
+```
+
+5. ブラウザで [http://localhost:3000](http://localhost:3000) を開く
+
+## 技術構成
+
+- Next.js（App Router）
+- TypeScript
+- Zustand + persist
+- Tailwind CSS
+- lucide-react（アイコン）
+- OpenAI API（/api/openai 経由）
+
+## ディレクトリ構成（抜粋）
+
+- `src/features/chat/` ... チャット機能（UI, hooks, store, types）
+- `src/features/settings/` ... 設定機能
+- `src/components/ui/` ... 汎用UI
+- `src/lib/` ... クライアント用APIラッパー
+- `public/sounds/notify.mp3` ... サウンド通知用効果音
+
+## カスタマイズ例
+
+- サウンドファイルを差し替える場合は `public/sounds/notify.mp3` を変更してください
+- UIカラーやレイアウトは Tailwind CSS で柔軟に調整可能です
+
+---
+
+ご要望に応じてさらにカスタマイズ可能です。
